@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Futures Tick-to-Dollar &amp; Daily Loss Buffer Calculator | PurplEdge (free, MIT)</title>
+<meta name="description" content="Free educational calculator: convert futures ticks and points to dollars for MNQ, NQ, MES, ES, MGC, GC, MCL and CL, size positions (always rounded down) and work out the room left before a daily loss limit.">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Futures Tick-to-Dollar &amp; Daily Loss Buffer Calculator">
+<meta property="og:description" content="Free bilingual (Hebrew / English) educational arithmetic tool for futures tick value, position size and daily loss buffer.">
+<meta property="og:url" content="https://purpledge.io/tools/futures-tick-risk-calculator/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Futures Tick-to-Dollar & Daily Loss Buffer Calculator",
+  "url": "https://purpledge.io/tools/futures-tick-risk-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any (web browser)",
+  "inLanguage": ["en", "he"],
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "description": "Free educational arithmetic tool that converts futures ticks and points to dollars for MNQ, NQ, MES, ES, MGC, GC, MCL and CL, computes the maximum number of contracts for a risk budget (always rounded down) and the remaining room before a daily loss limit. Not investment advice.",
+  "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PURPLEDGE TECHNOLOGIES LTD",
+    "url": "https://purpledge.io",
+    "identifier": "517382255",
+    "foundingDate": "2026-07-27",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Habanim St",
+      "addressLocality": "Pardes Hana",
+      "addressCountry": "IL"
+    }
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I convert futures ticks to dollars?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Multiply the number of ticks by the contract's tick value. For example, 10 ticks on MNQ is 10 x $0.50 = $5.00 per contract, and 10 ticks on NQ is 10 x $5.00 = $50.00 per contract. You can also multiply points by the point value: 1 MNQ point is $2.00 and 1 NQ point is $20.00."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does the calculator always round the number of contracts down?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Rounding up would put the planned risk above your budget. With a $200 budget and a 31-point stop on MNQ, each contract risks $62, so $200 / $62 = 3.22 and the answer is 3 contracts with $186 of planned risk. Fees and slippage can make the real loss larger than the planned risk."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is the daily loss buffer calculated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Subtract the loss already taken today from the daily loss limit, then subtract your personal cushion for fees and slippage. The allowed risk on the next trade is the lower of that net buffer and your personal max risk per trade, never below zero. Example: $1,000 limit, $800 already lost, $100 cushion and a $250 cap give $100 of allowed risk, which is 2 MNQ contracts with a 25-point stop."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many MNQ contracts equal one NQ contract?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ten. MNQ is worth $2.00 per point and NQ is worth $20.00 per point, so 1 NQ = 10 MNQ in dollar terms. The same 10 to 1 ratio applies to MES and ES, MGC and GC, and MCL and CL. Always verify contract specifications on the exchange before trading."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#0b0714;--bg2:#120b22;--card:#170f2b;--card2:#1e1438;--line:#2e2150;
+  --txt:#ece8f6;--mut:#a59cbf;--pur:#8b5cf6;--pur2:#a78bfa;--cy:#22d3ee;
+  --ok:#34d399;--warn:#fbbf24;--bad:#f87171;--r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#24124a 0%,transparent 60%),var(--bg);
+  color:var(--txt);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh}
+a{color:var(--cy)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.brand{font-weight:800;letter-spacing:.5px;font-size:18px}
+.brand span{color:var(--pur2)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{background:transparent;color:var(--mut);border:0;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--pur);color:#fff}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.2;margin:18px 0 6px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:760px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.tabs button{flex:1 1 220px;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.tabs button[aria-selected="true"]{color:#fff;border-color:var(--pur);box-shadow:0 0 0 1px var(--pur) inset;background:var(--card2)}
+.panel{display:none}
+.panel.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.panel.on{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{font-size:16px;margin:0 0 12px;color:var(--pur2)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+input,select{width:100%;background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--pur);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:stretch}
+.row input{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{background:var(--bg2);color:var(--mut);border:0;padding:0 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pur);color:#fff}
+.spec{font-size:12px;color:var(--mut);margin-top:8px}
+.out{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:baseline}
+.out dt{color:var(--mut);font-size:13px}
+.out dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;text-align:end}
+.big{font-size:28px;color:var(--cy)}
+.hr{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0}
+.note{font-size:12px;color:var(--mut);margin-top:12px}
+.eq{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:12px;background:rgba(139,92,246,.07)}
+.eq strong{color:var(--pur2)}
+.badge{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:800;background:rgba(248,113,113,.12);color:var(--bad);border:1px solid rgba(248,113,113,.45)}
+.badge.on{display:block}
+.err{color:var(--warn);font-size:12px;min-height:1em;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:start}
+td.n,th.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+.sec{margin-top:22px}
+.sec h2{font-size:19px;margin:0 0 10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--mut);margin:8px 0 0}
+.disc{margin-top:26px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);font-size:13px;color:var(--mut)}
+.disc p{margin:0 0 10px}
+.disc p:last-child{margin:0}
+footer{margin-top:16px;font-size:12px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">PURPL<span>EDGE</span></div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" id="lang-he" lang="he">עברית</button>
+    <button type="button" id="lang-en" aria-pressed="true">English</button>
+  </div>
+</header>
+
+<main>
+<h1 data-i18n="h1">Futures Tick-to-Dollar &amp; Daily Loss Buffer Calculator</h1>
+<p class="lead" data-i18n="lead">Free educational arithmetic for MNQ, NQ, MES, ES, MGC, GC, MCL and CL: turn a stop distance into dollars, see how many contracts fit a risk budget (always rounded down) and check the room left before a daily loss limit. Everything runs in your browser. Nothing is sent anywhere.</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="t1" aria-selected="true" aria-controls="p1" data-i18n="tab1">1 · Tick-to-Dollar &amp; Position Size</button>
+  <button type="button" role="tab" id="t2" aria-selected="false" aria-controls="p2" data-i18n="tab2">2 · Daily Loss Buffer &amp; Next-Trade Cap</button>
+</div>
+
+<!-- TAB 1 -->
+<section class="panel on" id="p1" role="tabpanel" aria-labelledby="t1">
+  <div class="card">
+    <h2 data-i18n="inputs">Inputs</h2>
+    <label for="a-sym" data-i18n="contract">Contract</label>
+    <select id="a-sym"></select>
+    <div class="spec" id="a-spec"></div>
+    <label for="a-stop" data-i18n="stop">Stop distance</label>
+    <div class="row">
+      <input id="a-stop" type="number" inputmode="decimal" min="0" step="any" value="12">
+      <div class="seg" role="group" aria-label="Stop unit">
+        <button type="button" data-unit="points" aria-pressed="true" data-i18n="points">Points</button>
+        <button type="button" data-unit="ticks" aria-pressed="false" data-i18n="ticks">Ticks</button>
+      </div>
+    </div>
+    <label for="a-budget" data-i18n="budget">Risk budget ($)</label>
+    <input id="a-budget" type="number" inputmode="decimal" min="0" step="any" value="200">
+    <label for="a-comm" data-i18n="comm">Commission per round-turn contract ($, optional)</label>
+    <input id="a-comm" type="number" inputmode="decimal" min="0" step="any" value="0">
+    <div class="err" id="a-err" role="alert"></div>
+  </div>
+  <div class="card" aria-live="polite">
+    <h2 data-i18n="results">Results</h2>
+    <dl class="out">
+      <dt data-i18n="maxc">Max contracts (rounded down)</dt><dd class="big" id="a-n">-</dd>
+      <dt data-i18n="stopconv">Stop in points / ticks</dt><dd id="a-conv">-</dd>
+      <dt data-i18n="rpc">Risk per contract</dt><dd id="a-rpc">-</dd>
+      <dt data-i18n="planned">Planned risk</dt><dd id="a-planned">-</dd>
+      <dt data-i18n="fees">Estimated round-turn fees</dt><dd id="a-fees">-</dd>
+      <div class="hr"></div>
+      <dt data-i18n="total">Total planned exposure</dt><dd id="a-total">-</dd>
+      <dt data-i18n="unused">Unused budget</dt><dd id="a-unused">-</dd>
+    </dl>
+    <div class="eq" id="a-eq"></div>
+    <p class="note" data-i18n="note1">Contracts = floor(budget / (risk per contract + round-turn fee)). Never rounded up. Fees and slippage can make the real loss larger than the planned risk.</p>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section class="panel" id="p2" role="tabpanel" aria-labelledby="t2">
+  <div class="card">
+    <h2 data-i18n="inputs">Inputs</h2>
+    <label for="b-limit" data-i18n="limit">Daily loss limit ($)</label>
+    <input id="b-limit" type="number" inputmode="decimal" min="0" step="any" value="1000">
+    <label for="b-taken" data-i18n="taken">Loss already taken today ($)</label>
+    <input id="b-taken" type="number" inputmode="decimal" min="0" step="any" value="800">
+    <label for="b-cush" data-i18n="cushion">Personal cushion for fees / slippage ($)</label>
+    <input id="b-cush" type="number" inputmode="decimal" min="0" step="any" value="100">
+    <label for="b-cap" data-i18n="cap">Personal max risk per trade ($)</label>
+    <input id="b-cap" type="number" inputmode="decimal" min="0" step="any" value="250">
+    <label for="b-sym" data-i18n="contract">Contract</label>
+    <select id="b-sym"></select>
+    <label for="b-stop" data-i18n="stop">Stop distance</label>
+    <div class="row">
+      <input id="b-stop" type="number" inputmode="decimal" min="0" step="any" value="25">
+      <div class="seg" role="group" aria-label="Stop unit">
+        <button type="button" data-unit="points" aria-pressed="true" data-i18n="points">Points</button>
+        <button type="button" data-unit="ticks" aria-pressed="false" data-i18n="ticks">Ticks</button>
+      </div>
+    </div>
+    <div class="err" id="b-err" role="alert"></div>
+  </div>
+  <div class="card" aria-live="polite">
+    <h2 data-i18n="results">Results</h2>
+    <dl class="out">
+      <dt data-i18n="remaining">Remaining before limit</dt><dd id="b-rem">-</dd>
+      <dt data-i18n="net">Net buffer after cushion</dt><dd id="b-net">-</dd>
+      <dt data-i18n="allowed">Allowed risk, next trade</dt><dd id="b-allowed">-</dd>
+      <dt data-i18n="rpc">Risk per contract</dt><dd id="b-rpc">-</dd>
+      <div class="hr"></div>
+      <dt data-i18n="maxc">Max contracts (rounded down)</dt><dd class="big" id="b-n">-</dd>
+    </dl>
+    <div class="badge" id="b-done" data-i18n="done">0 = done for the day. The remaining buffer does not cover one contract at this stop.</div>
+    <p class="note" data-i18n="note2">Allowed risk = min(limit − loss taken − cushion, personal cap), never below 0. Check your own account's exact rules; firms define daily limits differently.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <h2 data-i18n="specsH">Contract specifications</h2>
+  <div class="card" style="padding:6px 10px;overflow-x:auto">
+    <table>
+      <thead><tr><th data-i18n="thSym">Symbol</th><th data-i18n="thName">Name</th><th class="n" data-i18n="thTick">Tick size</th><th class="n" data-i18n="thTv">Tick value</th><th class="n" data-i18n="thPv">Point value</th></tr></thead>
+      <tbody id="spec-body"></tbody>
+    </table>
+  </div>
+  <p class="note" data-i18n="verify">Values follow public CME contract specifications. Always verify contract specifications on the exchange before trading.</p>
+</section>
+
+<section class="sec" id="faq">
+  <h2 data-i18n="faqH">Frequently asked questions</h2>
+  <details open><summary data-i18n="q1">How do I convert futures ticks to dollars?</summary><p data-i18n="a1">Multiply the number of ticks by the contract's tick value. For example, 10 ticks on MNQ is 10 x $0.50 = $5.00 per contract, and 10 ticks on NQ is 10 x $5.00 = $50.00 per contract. You can also multiply points by the point value: 1 MNQ point is $2.00 and 1 NQ point is $20.00.</p></details>
+  <details><summary data-i18n="q2">Why does the calculator always round the number of contracts down?</summary><p data-i18n="a2">Rounding up would put the planned risk above your budget. With a $200 budget and a 31-point stop on MNQ, each contract risks $62, so $200 / $62 = 3.22 and the answer is 3 contracts with $186 of planned risk. Fees and slippage can make the real loss larger than the planned risk.</p></details>
+  <details><summary data-i18n="q3">How is the daily loss buffer calculated?</summary><p data-i18n="a3">Subtract the loss already taken today from the daily loss limit, then subtract your personal cushion for fees and slippage. The allowed risk on the next trade is the lower of that net buffer and your personal max risk per trade, never below zero. Example: $1,000 limit, $800 already lost, $100 cushion and a $250 cap give $100 of allowed risk, which is 2 MNQ contracts with a 25-point stop.</p></details>
+  <details><summary data-i18n="q4">How many MNQ contracts equal one NQ contract?</summary><p data-i18n="a4">Ten. MNQ is worth $2.00 per point and NQ is worth $20.00 per point, so 1 NQ = 10 MNQ in dollar terms. The same 10 to 1 ratio applies to MES and ES, MGC and GC, and MCL and CL. Always verify contract specifications on the exchange before trading.</p></details>
+</section>
+
+<section class="disc" aria-label="Disclaimer">
+  <p lang="en" dir="ltr">Nothing here is investment advice, investment marketing or portfolio management as defined in Israel Regulation of Investment Advice, Investment Marketing and Investment Portfolio Management Law, 5755-1995. Educational arithmetic tool only. Trading futures involves risk of financial loss.</p>
+  <p lang="he" dir="rtl">מידע כללי ולימודי בלבד. אין בו ייעוץ השקעות, שיווק השקעות או ניהול תיקי השקעות לפי חוק הסדרת העיסוק בייעוץ השקעות, בשיווק השקעות ובניהול תיקי השקעות, התשנ"ה-1995. כלי חישוב מתמטי בלבד. מסחר בחוזים עתידיים כרוך בסיכון להפסד כספי.</p>
+</section>
+</main>
+
+<footer>
+  <span data-i18n="foot">Open-source (MIT) · No tracking · No broker connection · No orders sent</span><br>
+  © 2026 <a href="https://purpledge.io">PURPLEDGE TECHNOLOGIES LTD</a> · 517382255
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+// symbol: [name EN, name HE, tick size, tick value cents, point value cents, pair symbol, pair ratio]
+var C={
+  MNQ:["Micro E-mini Nasdaq-100","מיקרו E-mini נאסד\"ק-100","0.25",50,200,"NQ",0.1],
+  NQ:["E-mini Nasdaq-100","E-mini נאסד\"ק-100","0.25",500,2000,"MNQ",10],
+  MES:["Micro E-mini S&P 500","מיקרו E-mini S&P 500","0.25",125,500,"ES",0.1],
+  ES:["E-mini S&P 500","E-mini S&P 500","0.25",1250,5000,"MES",10],
+  MGC:["Micro Gold","מיקרו זהב","0.10",100,1000,"GC",0.1],
+  GC:["Gold Futures","חוזה זהב","0.10",1000,10000,"MGC",10],
+  MCL:["Micro WTI Crude Oil","מיקרו נפט גולמי WTI","0.01",100,10000,"CL",0.1],
+  CL:["WTI Crude Oil","נפט גולמי WTI","0.01",1000,100000,"MCL",10]
+};
+var T={he:{
+  h1:"מחשבון טיק-לדולר ומרווח הפסד יומי לחוזים עתידיים",
+  lead:"חישוב לימודי חינמי ל-MNQ, NQ, MES, ES, MGC, GC, MCL ו-CL: הופכים מרחק סטופ לדולרים, רואים כמה חוזים נכנסים בתקציב הסיכון (תמיד מעוגל כלפי מטה) ובודקים כמה מקום נשאר עד מגבלת ההפסד היומית. הכול רץ בדפדפן שלכם. שום מידע לא נשלח.",
+  tab1:"1 · טיק-לדולר וגודל פוזיציה",tab2:"2 · מרווח הפסד יומי ותקרה לטרייד הבא",
+  inputs:"נתונים",results:"תוצאות",contract:"חוזה",stop:"מרחק סטופ",points:"נקודות",ticks:"טיקים",
+  budget:"תקציב סיכון ($)",comm:"עמלה לחוזה הלוך-חזור ($, אופציונלי)",
+  maxc:"מקסימום חוזים (מעוגל למטה)",stopconv:"סטופ בנקודות / טיקים",rpc:"סיכון לחוזה",planned:"סיכון מתוכנן",
+  fees:"עמלות הלוך-חזור משוערות",total:"חשיפה מתוכננת כוללת",unused:"יתרת תקציב לא מנוצלת",
+  note1:"חוזים = floor(תקציב / (סיכון לחוזה + עמלה הלוך-חזור)). לעולם לא מעגלים למעלה. עמלות והחלקה יכולות להפוך את ההפסד בפועל לגדול מהסיכון המתוכנן.",
+  limit:"מגבלת הפסד יומית ($)",taken:"הפסד שכבר נלקח היום ($)",cushion:"כרית אישית לעמלות / החלקה ($)",cap:"סיכון מקסימלי אישי לטרייד ($)",
+  remaining:"נותר עד המגבלה",net:"מרווח נטו אחרי הכרית",allowed:"סיכון מותר לטרייד הבא",
+  done:"0 = סיימתם להיום. המרווח שנותר לא מכסה חוזה אחד בסטופ הזה.",
+  note2:"סיכון מותר = min(מגבלה − הפסד שנלקח − כרית, תקרה אישית), ולעולם לא מתחת ל-0. בדקו את הכללים המדויקים של החשבון שלכם; כל חברה מגדירה מגבלה יומית אחרת.",
+  specsH:"מפרט החוזים",thSym:"סימול",thName:"שם",thTick:"גודל טיק",thTv:"שווי טיק",thPv:"שווי נקודה",
+  verify:"הערכים לפי מפרטי החוזים הפומביים של CME. תמיד אמתו את מפרט החוזה מול הבורסה לפני מסחר.",
+  faqH:"שאלות נפוצות",
+  q1:"איך ממירים טיקים לדולרים בחוזה עתידי?",
+  a1:"מכפילים את מספר הטיקים בשווי הטיק של החוזה. לדוגמה, 10 טיקים ב-MNQ הם 10 x $0.50 = $5.00 לחוזה, ו-10 טיקים ב-NQ הם 10 x $5.00 = $50.00 לחוזה. אפשר גם להכפיל נקודות בשווי הנקודה: נקודת MNQ אחת שווה $2.00 ונקודת NQ אחת שווה $20.00.",
+  q2:"למה המחשבון תמיד מעגל את מספר החוזים כלפי מטה?",
+  a2:"עיגול כלפי מעלה היה מעביר את הסיכון המתוכנן מעל התקציב. עם תקציב של $200 וסטופ של 31 נקודות ב-MNQ, כל חוזה מסכן $62, כלומר $200 / $62 = 3.22 והתשובה היא 3 חוזים עם $186 סיכון מתוכנן. עמלות והחלקה יכולות להפוך את ההפסד בפועל לגדול מהסיכון המתוכנן.",
+  q3:"איך מחושב מרווח ההפסד היומי?",
+  a3:"מפחיתים ממגבלת ההפסד היומית את ההפסד שכבר נלקח היום, ואז מפחיתים את הכרית האישית לעמלות והחלקה. הסיכון המותר בטרייד הבא הוא הנמוך מבין המרווח נטו לבין הסיכון המקסימלי האישי לטרייד, ולעולם לא פחות מאפס. דוגמה: מגבלה של $1,000, הפסד של $800, כרית של $100 ותקרה של $250 נותנים $100 סיכון מותר, שהם 2 חוזי MNQ בסטופ של 25 נקודות.",
+  q4:"כמה חוזי MNQ שווים לחוזה NQ אחד?",
+  a4:"עשרה. MNQ שווה $2.00 לנקודה ו-NQ שווה $20.00 לנקודה, כך ש-NQ אחד = 10 MNQ במונחי דולר. אותו יחס של 10 ל-1 חל על MES ו-ES, MGC ו-GC, ו-MCL ו-CL. תמיד אמתו את מפרט החוזה מול הבורסה לפני מסחר.",
+  foot:"קוד פתוח (MIT) · ללא מעקב · ללא חיבור לברוקר · לא נשלחות פקודות",
+  eqA:"{n} {s} שווים במונחי דולר ל-{m} {p}.",eqB:"היחס: 1 {full} = 10 {micro}.",
+  errStop:"הזינו מרחק סטופ גדול מ-0.",errNum:"הזינו מספרים של 0 ומעלה.",
+  specLine:"גודל טיק {t} · שווי טיק {tv} · שווי נקודה {pv}"
+}};
+var EN={};
+document.querySelectorAll("[data-i18n]").forEach(function(el){EN[el.getAttribute("data-i18n")]=el.textContent;});
+EN.eqA="{n} {s} equals {m} {p} in dollar terms.";EN.eqB="Ratio: 1 {full} = 10 {micro}.";
+EN.errStop="Enter a stop distance greater than 0.";EN.errNum="Enter numbers of 0 or more.";
+EN.specLine="Tick size {t} · tick value {tv} · point value {pv}";
+T.en=EN;
+var lang="en";
+function t(k,v){var s=(T[lang][k]||EN[k]||"");if(v){for(var x in v){s=s.split("{"+x+"}").join(v[x]);}}return s;}
+function $(id){return document.getElementById(id);}
+function usd(c){var neg=c<0;c=Math.abs(c);var d=Math.floor(c/100),r=c%100;
+  return(neg?"-":"")+"$"+d.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",")+"."+(r<10?"0":"")+r;}
+function num(id){var v=$(id).value.trim();if(v==="")return 0;var n=Number(v);return isFinite(n)?n:NaN;}
+function cents(x){return Math.round(x*100);}
+function fmtN(x){return(Math.round(x*10000)/10000).toString();}
+// returns {rpcCents, points, ticks} using integer cents to avoid float drift
+function risk(sym,stop,unit){var c=C[sym],ts=Number(c[2]),ticks,points,rpc;
+  if(unit==="ticks"){ticks=stop;points=stop*ts;rpc=Math.round(stop*c[3]);}
+  else{points=stop;ticks=stop/ts;rpc=Math.round(stop*c[4]);}
+  return{rpc:rpc,points:points,ticks:ticks};}
+
+function fillSelects(){["a-sym","b-sym"].forEach(function(id){var s=$(id),cur=s.value||"MNQ";s.innerHTML="";
+  Object.keys(C).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=k+" — "+C[k][lang==="he"?1:0];s.appendChild(o);});s.value=cur;});
+  var b=$("spec-body");b.innerHTML="";Object.keys(C).forEach(function(k){var c=C[k],tr=document.createElement("tr");
+  [k,c[lang==="he"?1:0],c[2],usd(c[3]),usd(c[4])].forEach(function(v,i){var td=document.createElement("td");td.textContent=v;if(i>1)td.className="n";tr.appendChild(td);});b.appendChild(tr);});}
+
+function unitOf(panel){var b=document.querySelector("#"+panel+" .seg button[aria-pressed='true']");return b?b.getAttribute("data-unit"):"points";}
+
+function calcA(){var sym=$("a-sym").value,c=C[sym],stop=num("a-stop"),bud=num("a-budget"),com=num("a-comm"),e=$("a-err");
+  $("a-spec").textContent=t("specLine",{t:c[2],tv:usd(c[3]),pv:usd(c[4])});
+  var ids=["a-n","a-conv","a-rpc","a-planned","a-fees","a-total","a-unused"];
+  if(isNaN(stop)||isNaN(bud)||isNaN(com)||bud<0||com<0){e.textContent=t("errNum");ids.forEach(function(i){$(i).textContent="-";});$("a-eq").textContent="";return;}
+  if(!(stop>0)){e.textContent=t("errStop");ids.forEach(function(i){$(i).textContent="-";});$("a-eq").textContent="";return;}
+  e.textContent="";
+  var r=risk(sym,stop,unitOf("p1")),bc=cents(bud),fc=cents(com),per=r.rpc+fc;
+  var n=per>0?Math.floor(bc/per):0,planned=n*r.rpc,fees=n*fc,total=planned+fees;
+  $("a-n").textContent=n;$("a-conv").textContent=fmtN(r.points)+" / "+fmtN(r.ticks);
+  $("a-rpc").textContent=usd(r.rpc);$("a-planned").textContent=usd(planned);$("a-fees").textContent=usd(fees);
+  $("a-total").textContent=usd(total);$("a-unused").textContent=usd(bc-total);
+  var p=c[5],m=fmtN(n*c[6]),micro=c[6]===10?p:sym,full=c[6]===10?sym:p;
+  var eq=$("a-eq");eq.innerHTML="";var s1=document.createElement("div"),s2=document.createElement("div");
+  s1.innerHTML="";var st=document.createElement("strong");st.textContent=t("eqA",{n:n,s:sym,m:m,p:p});s1.appendChild(st);
+  s2.textContent=t("eqB",{full:full,micro:micro});eq.appendChild(s1);eq.appendChild(s2);}
+
+function calcB(){var sym=$("b-sym").value,lim=num("b-limit"),tk=num("b-taken"),cu=num("b-cush"),cap=num("b-cap"),stop=num("b-stop"),e=$("b-err");
+  var ids=["b-rem","b-net","b-allowed","b-rpc","b-n"];
+  if([lim,tk,cu,cap,stop].some(function(x){return isNaN(x)||x<0;})){e.textContent=t("errNum");ids.forEach(function(i){$(i).textContent="-";});$("b-done").classList.remove("on");return;}
+  if(!(stop>0)){e.textContent=t("errStop");ids.forEach(function(i){$(i).textContent="-";});$("b-done").classList.remove("on");return;}
+  e.textContent="";
+  var r=risk(sym,stop,unitOf("p2"));
+  var rem=Math.max(0,cents(lim)-cents(tk)),net=Math.max(0,rem-cents(cu)),allowed=Math.max(0,Math.min(net,cents(cap)));
+  var n=r.rpc>0?Math.floor(allowed/r.rpc):0;
+  $("b-rem").textContent=usd(rem);$("b-net").textContent=usd(net);$("b-allowed").textContent=usd(allowed);
+  $("b-rpc").textContent=usd(r.rpc);$("b-n").textContent=n;$("b-done").classList.toggle("on",n===0);}
+
+function setLang(l){lang=l;var h=document.documentElement;h.lang=l;h.dir=l==="he"?"rtl":"ltr";
+  $("lang-he").setAttribute("aria-pressed",l==="he");$("lang-en").setAttribute("aria-pressed",l==="en");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"));});
+  fillSelects();calcA();calcB();try{localStorage.setItem("pe_tick_calc_lang",l);}catch(x){}}
+
+$("lang-he").addEventListener("click",function(){setLang("he");});
+$("lang-en").addEventListener("click",function(){setLang("en");});
+["t1","t2"].forEach(function(id,i){$(id).addEventListener("click",function(){
+  ["t1","t2"].forEach(function(o,j){$(o).setAttribute("aria-selected",i===j);$("p"+(j+1)).classList.toggle("on",i===j);});});});
+document.querySelectorAll(".seg").forEach(function(g){g.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+  g.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b);});calcA();calcB();});});
+document.querySelectorAll("input,select").forEach(function(el){el.addEventListener("input",function(){calcA();calcB();});});
+
+var start="en";try{var q=new URLSearchParams(location.search).get("lang");start=q==="he"||q==="en"?q:(localStorage.getItem("pe_tick_calc_lang")||"en");}catch(x){}
+fillSelects();setLang(start==="he"?"he":"en");
+})();
+</script>
+</body>
+</html>
